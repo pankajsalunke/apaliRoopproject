@@ -13,7 +13,6 @@ function ProfilePage() {
   const {user} = useSelector((state) => state.auth);
   const {items: myRooms} = useSelector((state) => state.rooms);
 
-  // Load owner rooms
   useEffect(() => {
     if (user?.id) {
       dispatch(fetchRoomsByOwner(user.id));
@@ -33,28 +32,28 @@ function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="mt-10 text-center">
-        Please{" "}
-        <span
-          className="text-blue-600 cursor-pointer"
-          onClick={() => navigate("/login")}
-        >
-          Login
-        </span>{" "}
-        to view your profile.
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center text-slate-200">
+          Please{" "}
+          <span
+            className="cursor-pointer font-bold text-[#bfdbfe]"
+            onClick={() => navigate("/login")}
+          >
+            log in
+          </span>{" "}
+          to view your profile.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-5xl mx-auto mt-10 p-5">
-      {/* Profile Box */}
-      <div className="bg-white shadow rounded p-6">
-        <h2 className="text-2xl font-bold">My Profile</h2>
-
-        <div className="grid grid-cols-2 gap-4 mt-4">
+    <div className="page-wrap space-y-8">
+      <section className="glass-panel p-6 md:p-8">
+        <h2 className="text-3xl font-extrabold text-white">My Profile</h2>
+        <div className="mt-5 grid gap-3 text-slate-200 md:grid-cols-2">
           <p>
-            <strong>Name:</strong> {user.name}
+            <strong>Name:</strong> {user.name || user.fullName}
           </p>
           <p>
             <strong>Email:</strong> {user.email}
@@ -66,69 +65,63 @@ function ProfilePage() {
             <strong>Role:</strong> {user.role}
           </p>
         </div>
+      </section>
 
-        <button
-          className="mt-5 bg-blue-600 text-white px-4 py-2 rounded"
-          onClick={() => navigate("/edit-profile")}
-        >
-          Edit Profile
-        </button>
-      </div>
-
-      {/* My Rooms */}
-      <h2 className="text-2xl font-bold mt-10 mb-4">My Posted Rooms</h2>
-
-      {myRooms.length === 0 ? (
-        <p>No rooms posted yet.</p>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {myRooms.map((room) => (
-            <div
-              key={room.roomId}
-              className="bg-white p-4 shadow rounded"
-            >
-              <img
-                src={room.images?.[0]?.fullImageUrl}
-                alt={room.title}
-                className="h-40 w-full object-cover rounded"
-              />
-
-              <h3 className="text-xl font-semibold mt-3">{room.title}</h3>
-              <p className="text-gray-700">
-                <strong>City:</strong> {room.city}
-              </p>
-              <p className="text-gray-700">
-                <strong>Rent:</strong> ₹{room.rent}
-              </p>
-
-              <div className="flex justify-between mt-4">
-                <button
-                  onClick={() => navigate(`/rooms/${room.roomId}`)}
-                  className="bg-green-600 text-white px-3 py-2 rounded"
-                >
-                  View
-                </button>
-
-                <button
-                  onClick={() => handleDeleteRoom(room.roomId)}
-                  className="bg-red-600  text-white px-3 py-2 rounded"
-                >
-                  Delete
-                </button>
-              </div>
-            </div>
-          ))}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="section-heading mb-0">My Posted Rooms</h2>
+          <button
+            className="btn-secondary"
+            onClick={() => navigate("/create-vacancy")}
+          >
+            + Add New Room
+          </button>
         </div>
-      )}
 
-      <div className="text-center mt-10">
-        <button
-          className="bg-purple-600 text-white px-5 py-3 rounded"
-          onClick={() => navigate("/create-vacancy")}
-        >
-          + Add New Room
-        </button>
-      </div>
+        {myRooms.length === 0 ? (
+          <p className="glass-panel p-6 text-slate-300">No rooms posted yet.</p>
+        ) : (
+          <div className="grid gap-5 md:grid-cols-2">
+            {myRooms.map((room) => (
+              <article
+                key={room.roomId}
+                className="premium-card overflow-hidden"
+              >
+                <img
+                  src={
+                    room.images?.[0]?.fullImageUrl ||
+                    "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80"
+                  }
+                  alt={room.title}
+                  className="h-44 w-full object-cover"
+                />
+
+                <div className="space-y-2 p-4">
+                  <h3 className="text-2xl font-bold text-white">{room.title}</h3>
+                  <p className="text-sm text-slate-300">City: {room.city}</p>
+                  <p className="text-sm text-slate-300">Rent: ₹{room.rent}</p>
+
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      onClick={() => navigate(`/rooms/${room.roomId}`)}
+                      className="btn-primary text-sm"
+                    >
+                      View
+                    </button>
+
+                    <button
+                      onClick={() => handleDeleteRoom(room.roomId)}
+                      className="btn-danger text-sm"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

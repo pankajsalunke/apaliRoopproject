@@ -22,61 +22,79 @@ function Login() {
 
   useEffect(() => {
     if (user) {
-      alert("Login Successful!");
       navigate("/rooms");
     }
-  }, [user]);
+  }, [user, navigate]);
 
   return (
-    <div className="mx-auto flex min-h-screen w-full items-center justify-center bg-[#111526] text-white">
-      <section className="flex w-120 flex-col space-y-8">
-        <h1 className="text-center text-4xl font-medium">Log In</h1>
+    <div className="page-wrap flex min-h-[72vh] items-center justify-center">
+      <section className="glass-panel w-full max-w-xl p-7 md:p-9">
+        <p className="eyebrow">
+          Welcome Back
+        </p>
+        <h1 className="mt-2 text-4xl font-extrabold text-white">Log In</h1>
+        <p className="mt-2 text-sm text-slate-400">
+          Access your room dashboard and continue where you left off.
+        </p>
 
         {error && (
-          <p className="text-red-400 text-center">{error.message || error}</p>
+          <p className="mt-4 rounded-lg border border-rose-400/40 bg-rose-500/15 p-3 text-sm text-rose-200">
+            {error.message || error}
+          </p>
         )}
 
-        {/* Email */}
-        <div>
-          <input
-            type="text"
-            placeholder="Email"
-            {...register("email", {required: "Email is required"})}
-            className="w-full border-b-2 bg-transparent outline-none"
-          />
-          {errors.email && (
-            <p className="text-red-400">{errors.email.message}</p>
-          )}
-        </div>
-
-        {/* Password */}
-        <div>
-          <input
-            type="password"
-            placeholder="Password"
-            {...register("password", {required: "Password is required"})}
-            className="w-full border-b-2 bg-transparent outline-none"
-          />
-          {errors.password && (
-            <p className="text-red-400">{errors.password.message}</p>
-          )}
-        </div>
-
-        <button
-          onClick={handleSubmit(onSubmit)}
-          className="bg-indigo-600 py-2 rounded-sm"
-          disabled={loading}
+        <form
+          className="mt-6 space-y-4"
+          onSubmit={handleSubmit(onSubmit)}
         >
-          {loading ? "Logging in..." : "LOG IN"}
-        </button>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Email
+            </label>
+            <input
+              type="email"
+              placeholder="you@example.com"
+              {...register("email", {required: "Email is required"})}
+              className="premium-input"
+            />
+            {errors.email && (
+              <p className="mt-1 text-sm text-rose-300">{errors.email.message}</p>
+            )}
+          </div>
 
-        <p className="text-center">
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Enter your password"
+              {...register("password", {required: "Password is required"})}
+              className="premium-input"
+            />
+            {errors.password && (
+              <p className="mt-1 text-sm text-rose-300">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit"
+            className="btn-primary mt-2 w-full py-3"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Log In"}
+          </button>
+        </form>
+
+        <p className="mt-4 text-sm text-slate-300">
           No account?{" "}
           <Link
             to="/register"
-            className="text-indigo-500 underline"
+            className="font-semibold text-[#bfdbfe] transition hover:text-[#eff6ff]"
           >
-            Create One
+            Create one
           </Link>
         </p>
       </section>

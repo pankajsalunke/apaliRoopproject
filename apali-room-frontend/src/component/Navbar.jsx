@@ -1,5 +1,5 @@
 import React, {useState} from "react";
-import {Link, useNavigate} from "react-router-dom";
+import {Link, NavLink, useNavigate} from "react-router-dom";
 import {useDispatch, useSelector} from "react-redux";
 
 import Logout from "./Logout";
@@ -11,29 +11,37 @@ import {
   searchRoomsByType,
 } from "../features/rooms/roomsSlice";
 
+const navItems = [
+  {to: "/", label: "Home"},
+  {to: "/rooms", label: "Rooms"},
+  {to: "/about", label: "About"},
+  {to: "/services", label: "Services"},
+];
+
+const ROOM_TYPES = [
+  "boys",
+  "girls",
+  "pg",
+  "hostel",
+  "flat",
+  "family",
+  "private",
+  "shared",
+  "single",
+  "one_bhk",
+  "two_bhk",
+  "rk",
+];
+
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false); // 👈 NEW
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const [searchText, setSearchText] = useState("");
 
   const {user} = useSelector((state) => state.auth);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const ROOM_TYPES = [
-    "boys",
-    "girls",
-    "pg",
-    "hostel",
-    "flat",
-    "PRIVATE",
-    "SHARED",
-    "SINGLE",
-    "ONE_BHK",
-    "TWO_BHK",
-    "RK",
-  ];
 
   const handleSearch = () => {
     const text = searchText.trim().toLowerCase();
@@ -42,7 +50,7 @@ const Navbar = () => {
     if (ROOM_TYPES.includes(text)) {
       dispatch(searchRoomsByType(text));
     } else if (text.length > 3) {
-      dispatch(searchRoomsByAddress(text)); // NEW
+      dispatch(searchRoomsByAddress(text));
     } else {
       dispatch(searchRoomsByCity(text));
     }
@@ -51,124 +59,154 @@ const Navbar = () => {
     setIsOpen(false);
   };
 
+  const linkClass = ({isActive}) =>
+    `rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+      isActive
+        ? "bg-[#60a5fa]/18 text-[#bfdbfe]"
+        : "text-[#dbe7fa] hover:bg-[#334155]/30 hover:text-[#eff6ff]"
+    }`;
+
   return (
-    <nav className="bg-gray-900 text-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto flex items-center justify-between p-4">
-        {/* LOGO */}
+    <nav className="sticky top-0 z-50 border-b border-[#93c5fd]/18 bg-[#0b1220]/88 shadow-[0_10px_25px_rgba(0,0,0,0.25)] backdrop-blur-xl">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 lg:px-6">
         <Link
           to="/"
-          className="text-2xl font-bold"
+          className="flex items-center gap-3"
         >
-          Apali Room
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-[#93c5fd] to-[#60a5fa] text-lg font-black text-[#0f172a]">
+            A
+          </span>
+          <div>
+            <p className="text-lg font-extrabold tracking-wide text-white">
+              Apali Room
+            </p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#93a6c8]">
+              Curated Rental Living
+            </p>
+          </div>
         </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center space-x-8">
-          <Link
-            to="/"
-            className="hover:text-blue-400 transition"
-          >
-            Home
-          </Link>
-
-          <Link
-            to="/rooms"
-            className="hover:text-blue-400 transition"
-          >
-            Rooms
-          </Link>
+        <div className="hidden items-center gap-2 lg:flex">
+          {navItems.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={linkClass}
+            >
+              {item.label}
+            </NavLink>
+          ))}
 
           {user && (
-            <Link
+            <NavLink
               to="/create-vacancy"
-              className="hover:text-blue-400 transition"
+              className={linkClass}
             >
               Create Vacancy
-            </Link>
+            </NavLink>
           )}
 
-          {/* ------------------ FIXED DROPDOWN ------------------ */}
           {user && (
             <div className="relative">
               <button
-                onClick={() => setDropdownOpen(!dropdownOpen)}
-                className="hover:text-blue-400 transition flex items-center"
+                onClick={() => setDropdownOpen((prev) => !prev)}
+                className="rounded-full px-3 py-1.5 text-sm font-semibold text-[#dbe7fa] transition hover:bg-[#334155]/30 hover:text-[#eff6ff]"
               >
-                Requests ▼
+                Requests
               </button>
 
               {dropdownOpen && (
-                <div className="absolute top-10 bg-gray-800 shadow-lg rounded-lg p-2 w-40">
-                  <Link
+                <div className="absolute right-0 top-11 w-52 rounded-xl border border-[#93c5fd]/18 bg-[#0f172a]/95 p-2 shadow-2xl">
+                  <NavLink
                     to="/requests"
                     onClick={() => setDropdownOpen(false)}
-                    className="block px-3 py-2 hover:bg-gray-700 rounded"
+                    className="block rounded-lg px-3 py-2 text-sm text-[#e8f1ff] transition hover:bg-[#334155]/30"
                   >
                     Received Requests
-                  </Link>
-
-                  <Link
+                  </NavLink>
+                  <NavLink
                     to="/my-requests"
                     onClick={() => setDropdownOpen(false)}
-                    className="block px-3 py-2 hover:bg-gray-700 rounded"
+                    className="block rounded-lg px-3 py-2 text-sm text-[#e8f1ff] transition hover:bg-[#334155]/30"
                   >
                     Sent Requests
-                  </Link>
+                  </NavLink>
                 </div>
               )}
             </div>
           )}
-          {/* ----------------------------------------------------- */}
-
-          <Link
-            to="/about"
-            className="hover:text-blue-400 transition"
-          >
-            About
-          </Link>
-
-          <Link
-            to="/services"
-            className="hover:text-blue-400 transition"
-          >
-            Services
-          </Link>
-
-          {/* SEARCH */}
-          <div className="flex items-center space-x-2">
-            <div className="relative">
-              <input
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                className="p-2 pl-10 bg-gray-800 border border-gray-700 rounded-lg text-sm 
-                focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Search by city or type..."
-              />
-              <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
-            </div>
-
-            <button
-              onClick={handleSearch}
-              className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition text-sm font-semibold"
-            >
-              Search
-            </button>
-          </div>
-
-          {user && <Profile />}
-          {user && <Logout />}
         </div>
 
-        {/* Mobile Menu Button */}
+        <div className="hidden items-center gap-2 lg:flex">
+          <div className="relative w-64">
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="premium-input input-with-icon py-2 pr-3 text-sm"
+              placeholder="Search city, address, or type"
+            />
+            <svg
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#93a6c8]"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              aria-hidden="true"
+            >
+              <circle
+                cx="11"
+                cy="11"
+                r="7"
+              />
+              <line
+                x1="20"
+                y1="20"
+                x2="16.65"
+                y2="16.65"
+              />
+            </svg>
+          </div>
+
+          <button
+            onClick={handleSearch}
+            className="btn-soft px-4 py-2 text-sm"
+          >
+            Search
+          </button>
+
+          {user ? (
+            <>
+              <Profile />
+              <Logout />
+            </>
+          ) : (
+            <>
+              <NavLink
+                to="/login"
+                className="btn-soft text-sm"
+              >
+                Log In
+              </NavLink>
+              <NavLink
+                to="/register"
+                className="btn-secondary text-sm"
+              >
+                Sign Up
+              </NavLink>
+            </>
+          )}
+        </div>
+
         <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-2 rounded-lg hover:bg-gray-800 transition"
+          onClick={() => setIsOpen((prev) => !prev)}
+          className="rounded-xl border border-[#93c5fd]/20 p-2 text-[#dbe7fa] transition hover:bg-[#334155]/30 lg:hidden"
+          aria-label="Toggle mobile navigation"
         >
           <svg
-            className="w-6 h-6"
+            className="h-6 w-6"
             fill="none"
-            stroke="white"
+            stroke="currentColor"
             strokeWidth={2}
             viewBox="0 0 24 24"
           >
@@ -189,74 +227,91 @@ const Navbar = () => {
         </button>
       </div>
 
-      {/* ---------------- MOBILE MENU ---------------- */}
       {isOpen && (
-        <div className="md:hidden bg-gray-800 px-4 pb-4 space-y-4">
-          {/* Search */}
-          <div className="flex items-center space-x-2">
-            <div className="relative w-full">
-              <input
-                type="text"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
-                className="w-full p-2 pl-10 bg-gray-700 border border-gray-600 rounded-lg text-sm"
-                placeholder="Search by city or type..."
-              />
-              <span className="absolute left-3 top-2.5 text-gray-400">🔍</span>
-            </div>
-
+        <div className="mx-auto w-full max-w-7xl space-y-3 border-t border-[#93c5fd]/12 px-4 pb-4 pt-3 lg:hidden">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              className="premium-input py-2 text-sm"
+              placeholder="Search city, address, type"
+            />
             <button
               onClick={handleSearch}
-              className="px-4 py-2 bg-blue-600 rounded-lg hover:bg-blue-700 transition text-sm font-semibold"
+              className="btn-soft text-sm"
             >
               Go
             </button>
           </div>
 
-          <Link
-            to="/"
-            className="block py-2 hover:text-blue-400 transition"
-          >
-            Home
-          </Link>
-          <Link
-            to="/rooms"
-            className="block py-2 hover:text-blue-400 transition"
-          >
-            Rooms
-          </Link>
-
-          {user && (
-            <>
-              <Link
-                to="/requests"
-                className="block py-2 hover:text-blue-400 transition"
+          <div className="grid grid-cols-2 gap-2">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={linkClass}
+                onClick={() => setIsOpen(false)}
               >
-                Received Requests
-              </Link>
-              <Link
-                to="/my-requests"
-                className="block py-2 hover:text-blue-400 transition"
+                {item.label}
+              </NavLink>
+            ))}
+
+            {user && (
+              <NavLink
+                to="/create-vacancy"
+                className={linkClass}
+                onClick={() => setIsOpen(false)}
               >
-                Sent Requests
-              </Link>
-            </>
-          )}
+                Create Vacancy
+              </NavLink>
+            )}
 
-          <Link
-            to="/about"
-            className="block py-2 hover:text-blue-400 transition"
-          >
-            About
-          </Link>
-          <Link
-            to="/services"
-            className="block py-2 hover:text-blue-400 transition"
-          >
-            Services
-          </Link>
+            {user && (
+              <>
+                <NavLink
+                  to="/requests"
+                  className={linkClass}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Received Requests
+                </NavLink>
+                <NavLink
+                  to="/my-requests"
+                  className={linkClass}
+                  onClick={() => setIsOpen(false)}
+                >
+                  Sent Requests
+                </NavLink>
+              </>
+            )}
+          </div>
 
-          {user && <Logout />}
+          <div className="flex items-center gap-2 pt-2">
+            {user ? (
+              <>
+                <Profile />
+                <Logout />
+              </>
+            ) : (
+              <>
+                <NavLink
+                  to="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="btn-soft text-sm"
+                >
+                  Log In
+                </NavLink>
+                <NavLink
+                  to="/register"
+                  onClick={() => setIsOpen(false)}
+                  className="btn-secondary text-sm"
+                >
+                  Sign Up
+                </NavLink>
+              </>
+            )}
+          </div>
         </div>
       )}
     </nav>
