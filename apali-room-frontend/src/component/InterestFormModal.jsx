@@ -21,28 +21,31 @@ const InterestFormModal = ({roomId, ownerId, onClose}) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4">
-      <div className="bg-white p-6 rounded-md w-full max-w-sm">
-        <h2 className="text-lg font-semibold mb-3">Send Request</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm">
+      <div className="glass-panel w-full max-w-md p-6">
+        <h2 className="text-2xl font-bold text-white">Send Request</h2>
+        <p className="mt-1 text-sm text-slate-400">
+          Introduce yourself and share your move-in details.
+        </p>
 
         <textarea
-          className="w-full border p-2 rounded"
+          className="premium-textarea mt-4"
           rows={4}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
         />
 
-        <div className="flex justify-end mt-4 gap-3">
+        <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="px-4 py-2 bg-gray-300 rounded"
+            className="btn-soft text-sm"
           >
             Cancel
           </button>
 
           <button
             onClick={handleSend}
-            className="px-4 py-2 bg-blue-600 text-white rounded"
+            className="btn-primary text-sm"
           >
             Send
           </button>

@@ -1,16 +1,24 @@
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import {useEffect} from "react";
+import {useDispatch, useSelector} from "react-redux";
 import {
   fetchSeekerRequests,
   cancelRequest,
   deleteRequest,
 } from "../features/requests/requestsSlice.js";
-import { toast } from "react-hot-toast";
+import {toast} from "react-hot-toast";
+
+const statusClass = (status) => {
+  if (status === "PENDING") return "status-pill status-pending";
+  if (status === "APPROVED" || status === "ACCEPTED")
+    return "status-pill status-approved";
+  if (status === "CANCELLED") return "status-pill status-cancelled";
+  return "status-pill status-rejected";
+};
 
 function SeekerRequests() {
   const dispatch = useDispatch();
 
-  const { seekerRequests, loading, error } = useSelector(
+  const {seekerRequests, loading, error} = useSelector(
     (state) => state.requests
   );
 
@@ -22,59 +30,53 @@ function SeekerRequests() {
       });
   }, [dispatch]);
 
-  if (loading) return <p className="text-center mt-10">Loading...</p>;
+  if (loading) {
+    return (
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center text-slate-200">Loading...</p>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">My Sent Requests</h1>
+    <div className="page-wrap space-y-5">
+      <h1 className="section-heading">My Sent Requests</h1>
 
       {error && (
-        <p className="text-center text-red-600 mb-4">{error.message}</p>
+        <p className="glass-panel p-4 text-sm text-rose-300">
+          {error.message || error}
+        </p>
       )}
 
       {seekerRequests.length === 0 ? (
-        <p>No requests found.</p>
+        <p className="glass-panel p-6 text-slate-300">No requests found.</p>
       ) : (
         <div className="space-y-4">
           {seekerRequests.map((req) => (
-            <div
+            <article
               key={req.id}
-              className="p-5 bg-white border rounded-lg shadow-md"
+              className="premium-card p-5"
             >
-              <h2 className="text-xl font-semibold">{req.roomTitle}</h2>
+              <h2 className="text-2xl font-bold text-white">{req.roomTitle}</h2>
 
-              <p>
-                <strong>Owner ID:</strong> {req.ownerId}
-              </p>
+              <div className="mt-3 space-y-1 text-sm text-slate-200">
+                <p>
+                  <strong>Owner ID:</strong> {req.ownerId}
+                </p>
+                <p>
+                  <strong>Message:</strong> {req.message}
+                </p>
+                <p>
+                  <strong>Status:</strong>{" "}
+                  <span className={statusClass(req.status)}>{req.status}</span>
+                </p>
+              </div>
 
-              <p className="mt-2">
-                <strong>Message:</strong> {req.message}
-              </p>
-
-              <p className="mt-2">
-                <strong>Status:</strong>{" "}
-                <span
-                  className={`px-2 py-1 rounded text-white ${
-                    req.status === "PENDING"
-                      ? "bg-yellow-500"
-                      : req.status === "ACCEPTED"
-                      ? "bg-green-600"
-                      : req.status === "CANCELLED"
-                      ? "bg-gray-500"
-                      : "bg-red-600"
-                  }`}
-                >
-                  {req.status}
-                </span>
-              </p>
-
-              <p className="text-sm mt-2 text-gray-500">
+              <p className="mt-2 text-xs text-slate-400">
                 {new Date(req.createdAt).toLocaleString()}
               </p>
 
-              {/* ACTION BUTTONS */}
-              <div className="mt-4 flex gap-3">
-                {/* CANCEL button */}
+              <div className="mt-4 flex flex-wrap gap-2">
                 <button
                   disabled={req.status !== "PENDING"}
                   onClick={() =>
@@ -85,16 +87,11 @@ function SeekerRequests() {
                         toast.error(err.message || "Failed to cancel request")
                       )
                   }
-                  className={`px-4 py-2 rounded-lg text-white ${
-                    req.status === "PENDING"
-                      ? "bg-orange-600 hover:bg-orange-700"
-                      : "bg-gray-400 cursor-not-allowed"
-                  }`}
+                  className={req.status === "PENDING" ? "btn-secondary text-sm" : "btn-soft text-sm"}
                 >
                   Cancel Request
                 </button>
 
-                {/* DELETE button */}
                 <button
                   onClick={() =>
                     dispatch(deleteRequest(req.id))
@@ -104,12 +101,12 @@ function SeekerRequests() {
                         toast.error(err.message || "Failed to delete request")
                       )
                   }
-                  className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700"
+                  className="btn-danger text-sm"
                 >
                   Delete Request
                 </button>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}

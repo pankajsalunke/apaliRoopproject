@@ -20,44 +20,57 @@ function RoomDetails() {
     return () => dispatch(clearSingleRoom());
   }, [id, dispatch]);
 
-  if (loading || !room) return <p className="text-center mt-10">Loading...</p>;
-  if (error) return <p className="text-center text-red-600">{error}</p>;
+  if (loading || !room) {
+    return (
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center text-slate-200">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center font-semibold text-rose-300">
+          {error.message || error}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-6xl mx-auto p-6 mt-6">
-      <div className="bg-white shadow-lg rounded-lg flex flex-col md:flex-row gap-6 p-6">
-        {/* ---------- Left Side (Images) ---------- */}
-        <div className="md:w-1/2 w-full">
+    <div className="page-wrap">
+      <div className="glass-panel grid gap-7 p-6 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="space-y-3">
           {room.images?.length > 0 ? (
-            <div className="space-y-3">
-              {room.images.map((img, index) => (
-                <img
-                  key={index}
-                  src={img.fullImageUrl}
-                  alt="Room"
-                  className="w-full h-64 object-cover rounded border"
-                />
-              ))}
-            </div>
+            room.images.map((img, index) => (
+              <img
+                key={index}
+                src={img.fullImageUrl}
+                alt="Room"
+                className="h-64 w-full rounded-xl object-cover"
+              />
+            ))
           ) : (
-            <p>No images available</p>
+            <div className="premium-card grid h-64 place-items-center text-slate-300">
+              No images available
+            </div>
           )}
         </div>
 
-        {/* ---------- Right Side (Details) ---------- */}
-        <div className="md:w-1/2 w-full space-y-4">
-          <h1 className="text-3xl font-bold">{room.title}</h1>
-          <p className="text-gray-500 text-sm">
-            📍 {room.address}, {room.city}, {room.state} - {room.pincode}
+        <div className="space-y-4">
+          <h1 className="text-4xl font-extrabold text-white">{room.title}</h1>
+          <p className="text-sm text-slate-300">
+            {room.address}, {room.city}, {room.state} - {room.pincode}
+          </p>
+          <p className="leading-relaxed text-slate-200">{room.description}</p>
+
+          <p className="text-3xl font-extrabold text-[#93c5fd]">
+            ₹ {room.rent}
+            <span className="ml-1 text-sm font-medium text-slate-400">/month</span>
           </p>
 
-          <p className="text-gray-700">{room.description}</p>
-
-          <p className="text-lg font-bold text-green-700">
-            ₹ {room.rent} / month
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 text-sm">
+          <div className="grid gap-2 rounded-xl border border-white/10 bg-slate-900/35 p-4 text-sm text-slate-200 sm:grid-cols-2">
             <p>
               <strong>Room Type:</strong> {room.roomType}
             </p>
@@ -79,8 +92,8 @@ function RoomDetails() {
             </p>
           </div>
 
-          <div className="border-t pt-3 text-sm">
-            <p className="font-semibold">Owner Details</p>
+          <div className="rounded-xl border border-white/10 bg-slate-900/30 p-4 text-sm text-slate-200">
+            <p className="mb-1 font-bold text-white">Owner Details</p>
             <p>👤 {room.owner.fullName}</p>
             <p>📞 {room.owner.phone}</p>
             <p>✉ {room.owner.email}</p>
@@ -89,19 +102,18 @@ function RoomDetails() {
           {user ? (
             <button
               onClick={() => setShowForm(true)}
-              className="bg-blue-600 text-white px-4 py-2 rounded mt-4 w-full"
+              className="btn-primary w-full py-3"
             >
               Send Interest Request
             </button>
           ) : (
-            <p className="text-red-600 mt-4 text-center">
-              Login to send interest request.
+            <p className="rounded-lg border border-rose-300/35 bg-rose-500/15 p-3 text-center text-sm text-rose-200">
+              Log in to send an interest request.
             </p>
           )}
         </div>
       </div>
 
-      {/* ---------- Popup Form ---------- */}
       {showForm && (
         <InterestFormModal
           roomId={room.roomId}

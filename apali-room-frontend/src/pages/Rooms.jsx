@@ -9,6 +9,8 @@ import {
   searchRoomsByType,
 } from "../features/rooms/roomsSlice";
 
+const ROOM_TYPES = ["boys", "girls", "pg", "hostel", "flat", "family"];
+
 const Rooms = () => {
   const dispatch = useDispatch();
   const location = useLocation();
@@ -18,9 +20,6 @@ const Rooms = () => {
   const params = new URLSearchParams(location.search);
   const searchQuery = params.get("search");
 
-  const ROOM_TYPES = ["boys", "girls", "pg", "hostel", "flat", "family"];
-
-  // Filters + Pagination
   const [sortOption, setSortOption] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const ITEMS_PER_PAGE = 6;
@@ -41,7 +40,6 @@ const Rooms = () => {
     }
   }, [dispatch, searchQuery]);
 
-  // ⭐ Sorting Logic
   const sortedRooms = [...rooms].sort((a, b) => {
     if (sortOption === "rent_low") return a.rent - b.rent;
     if (sortOption === "rent_high") return b.rent - a.rent;
@@ -52,7 +50,6 @@ const Rooms = () => {
     return 0;
   });
 
-  // ⭐ Pagination
   const totalPages = Math.ceil(sortedRooms.length / ITEMS_PER_PAGE);
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedRooms = sortedRooms.slice(
@@ -64,57 +61,61 @@ const Rooms = () => {
     if (page >= 1 && page <= totalPages) setCurrentPage(page);
   };
 
-  // Loader UI
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-40 text-xl font-semibold text-gray-700">
-        Loading rooms...
+      <div className="page-wrap">
+        <p className="glass-panel mx-auto max-w-xl p-6 text-center text-lg font-semibold text-slate-200">
+          Loading rooms...
+        </p>
       </div>
     );
   }
 
-  // Error UI
   if (error) {
     return (
-      <div className="text-center text-red-500 font-bold py-10 text-lg">
-        {error}
+      <div className="page-wrap">
+        <p className="glass-panel mx-auto max-w-xl p-6 text-center font-bold text-rose-300">
+          {error.message || error}
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-10">
-      {/* Page Title */}
-      <h1 className="text-4xl font-extrabold text-gray-800 mb-6">
-        {searchQuery
-          ? `Search Results for "${searchQuery}"`
-          : "Available Rooms"}
-      </h1>
+    <div className="page-wrap space-y-7">
+      <div>
+        <h1 className="section-heading">
+          {searchQuery ? `Results for "${searchQuery}"` : "Available Rooms"}
+        </h1>
+        <p className="section-subtitle">
+          Compare verified listings by rent, type, and availability.
+        </p>
+      </div>
 
-      {/* ⭐ FILTER BAR – SORT + ROOM TYPE */}
-      <div className="flex flex-wrap gap-6 items-center bg-white p-5 mb-8 shadow-lg rounded-2xl border border-gray-100">
-        {/* Sort */}
+      <section className="glass-panel flex flex-wrap items-end gap-4 p-4 md:p-5">
         <div>
-          <label className="text-gray-600 text-sm block mb-1 font-semibold">
-            Sort Rooms
+          <label className="mb-1 block text-sm font-semibold text-slate-300">
+            Sort
           </label>
           <select
             value={sortOption}
-            onChange={(e) => setSortOption(e.target.value)}
-            className="border border-gray-300 rounded-lg px-4 py-2 shadow-sm hover:border-gray-400 transition"
+            onChange={(e) => {
+              setSortOption(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="premium-select min-w-44"
           >
             <option value="">Default</option>
-            <option value="rent_low">Rent: Low → High</option>
-            <option value="rent_high">Rent: High → Low</option>
+            <option value="rent_low">Rent: Low to High</option>
+            <option value="rent_high">Rent: High to Low</option>
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
           </select>
         </div>
 
-        {/* ⭐ Room Type Filter */}
         <div>
-          <label className="text-gray-600 text-sm block mb-1 font-semibold">
-            Room Type / Gender
+          <label className="mb-1 block text-sm font-semibold text-slate-300">
+            Room Type
           </label>
           <select
             onChange={(e) => {
@@ -123,7 +124,8 @@ const Rooms = () => {
               else dispatch(searchRoomsByType(type));
               setCurrentPage(1);
             }}
-            className="border border-gray-300 rounded-lg px-4 py-2 shadow-sm hover:border-gray-400 transition"
+            className="premium-select min-w-44"
+            defaultValue=""
           >
             <option value="">All</option>
             <option value="boys">Boys</option>
@@ -135,83 +137,87 @@ const Rooms = () => {
           </select>
         </div>
 
-        {/* Count */}
-        <p className="ml-auto text-sm text-gray-600 font-medium">
-          Showing <strong>{paginatedRooms.length}</strong> of{" "}
-          <strong>{rooms.length}</strong> rooms
+        <p className="ml-auto text-sm font-semibold text-slate-300">
+          Showing {paginatedRooms.length} of {rooms.length} rooms
         </p>
-      </div>
+      </section>
 
-      {/* If No Rooms */}
       {rooms.length === 0 ? (
-        <p className="text-center text-gray-500 text-lg mt-10">
+        <p className="glass-panel p-6 text-center text-slate-300">
           No rooms found.
         </p>
       ) : (
         <>
-          {/* ⭐ Rooms Grid */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {paginatedRooms.map((room) => (
-              <div
+              <article
                 key={room.roomId}
-                className="bg-white rounded-2xl shadow-md hover:shadow-xl border transition-all p-5 duration-300"
+                className="premium-card overflow-hidden"
               >
-                <h2 className="text-2xl font-bold text-gray-800 mb-2">
-                  {room.title}
-                </h2>
+                <img
+                  src={
+                    room.images?.[0]?.fullImageUrl ||
+                    "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+                  }
+                  alt={room.title}
+                  className="h-48 w-full object-cover"
+                />
 
-                {/* Tags */}
-                <div className="flex gap-2 mb-3">
-                  <span className="px-3 py-1 bg-blue-100 text-blue-700 text-xs rounded-full font-semibold">
-                    {room.city}
-                  </span>
-                  <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs rounded-full font-semibold">
-                    {room.roomType}
-                  </span>
+                <div className="space-y-3 p-5">
+                  <h2 className="text-2xl font-bold text-white">{room.title}</h2>
+
+                  <div className="flex flex-wrap gap-2">
+                    <span className="rounded-full bg-[#14b8a6]/24 px-2.5 py-1 text-xs font-semibold text-[#ccfbf1]">
+                      {room.city}
+                    </span>
+                    <span className="rounded-full bg-[#60a5fa]/22 px-2.5 py-1 text-xs font-semibold text-[#dbeafe]">
+                      {room.roomType}
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-slate-300">{room.address}</p>
+
+                  <p className="text-2xl font-extrabold text-[#93c5fd]">
+                    ₹{room.rent}
+                    <span className="ml-1 text-xs font-medium text-slate-400">
+                      /month
+                    </span>
+                  </p>
+
+                  <p className="text-sm text-slate-300">
+                    Availability:{" "}
+                    <span className="font-bold text-white">
+                      {room.availableSlots}/{room.totalCapacity}
+                    </span>
+                  </p>
+
+                  <Link
+                    to={`/rooms/${room.roomId}`}
+                    className="btn-primary block text-center"
+                  >
+                    View Details
+                  </Link>
                 </div>
-
-                <p className="text-gray-600 text-sm mb-3">📍 {room.address}</p>
-
-                <p className="text-xl font-bold text-green-600 mb-2">
-                  ₹{room.rent}
-                </p>
-
-                <p className="text-sm text-gray-700 mb-4">
-                  <strong>Availability:</strong>{" "}
-                  <span className="text-black font-semibold">
-                    {room.availableSlots}/{room.totalCapacity}
-                  </span>
-                </p>
-
-                <Link
-                  to={`/rooms/${room.roomId}`}
-                  className="block w-full mt-4 bg-blue-600 text-white py-2.5 text-center rounded-xl font-semibold hover:bg-blue-700 transition-all"
-                >
-                  View Details
-                </Link>
-              </div>
+              </article>
             ))}
           </div>
 
-          {/* ⭐ Pagination */}
-          <div className="flex justify-center items-center mt-10 gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
             <button
               onClick={() => goToPage(currentPage - 1)}
               disabled={currentPage === 1}
-              className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
+              className="btn-soft text-sm"
             >
               Previous
             </button>
 
-            {[...Array(totalPages)].map((_, idx) => (
+            {Array.from({length: totalPages}).map((_, idx) => (
               <button
                 key={idx}
                 onClick={() => goToPage(idx + 1)}
-                className={`px-4 py-2 rounded-lg ${
-                  currentPage === idx + 1
-                    ? "bg-blue-600 text-white"
-                    : "bg-gray-200 hover:bg-gray-300"
-                }`}
+                className={
+                  currentPage === idx + 1 ? "btn-primary text-sm" : "btn-soft text-sm"
+                }
               >
                 {idx + 1}
               </button>
@@ -219,8 +225,8 @@ const Rooms = () => {
 
             <button
               onClick={() => goToPage(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="px-4 py-2 rounded-lg bg-gray-200 hover:bg-gray-300 disabled:opacity-50"
+              disabled={currentPage === totalPages || totalPages === 0}
+              className="btn-soft text-sm"
             >
               Next
             </button>

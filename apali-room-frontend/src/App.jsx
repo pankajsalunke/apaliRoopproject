@@ -1,7 +1,7 @@
 import {BrowserRouter, Routes, Route} from "react-router-dom";
 import Rooms from "./pages/Rooms";
 import Register from "./pages/Register.jsx";
-import Login from "./pages/login";
+import Login from "./pages/Login.jsx";
 import Home from "./component/Home";
 import Navbar from "./component/Navbar";
 import Footer from "./component/Footer.jsx";
@@ -100,10 +100,13 @@ function App() {
 
   return (
     <BrowserRouter>
-      <div className="min-h-screen flex flex-col">
+      <div className="app-shell flex min-h-screen flex-col">
+        <div className="ambient-orb one" />
+        <div className="ambient-orb two" />
+
         <Navbar />
 
-        <div className="grow">
+        <main className="grow fade-up">
           <Routes>
             <Route
               path="/login"
@@ -150,7 +153,7 @@ function App() {
               element={<SeekerRequests />}
             />
           </Routes>
-        </div>
+        </main>
 
         <Footer />
       </div>

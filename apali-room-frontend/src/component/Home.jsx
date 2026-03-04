@@ -1,80 +1,121 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import {Link} from "react-router-dom";
+import {useSelector} from "react-redux";
 import heroImage from "../assets/images/room2.jpg";
-import { useSelector } from "react-redux";
+
+const highlights = [
+  {
+    title: "Verified Listings",
+    text: "Curated inventory with owner checks and clear room policies.",
+  },
+  {
+    title: "Fast Match Flow",
+    text: "Send requests in seconds and track responses from one dashboard.",
+  },
+  {
+    title: "Flexible Choices",
+    text: "PG, private rooms, shared apartments, hostel, and family units.",
+  },
+];
 
 const Home = () => {
-  const { user } = useSelector((state) => state.auth);
+  const {user} = useSelector((state) => state.auth);
 
   return (
-    <div className="relative min-h-screen m-0">
-      <div
-        className="w-full h-screen bg-cover bg-center flex items-center justify-center relative"
-        style={{ backgroundImage: `url(${heroImage})` }}
-      >
-        <div className="absolute inset-0 bg-black/60"></div>
+    <div className="page-wrap space-y-16">
+      <section className="glass-panel relative overflow-hidden p-6 md:p-9">
+        <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full bg-[#0d9488]/24 blur-3xl" />
+        <div className="absolute -bottom-16 -left-14 h-56 w-56 rounded-full bg-[#60a5fa]/22 blur-3xl" />
 
-        <div className="relative z-10 p-8 rounded-2xl text-center text-white max-w-3xl mx-4">
-          <h1 className="text-5xl md:text-6xl font-bold mb-4 leading-tight">
-             Find Your Perfect Room
-          </h1>
+        <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+          <div className="space-y-6">
+            <p className="eyebrow">
+              Premium Rental Platform
+            </p>
 
-          <p className="text-lg md:text-xl mb-8 text-gray-100 leading-relaxed">
-            Browse premium rooms, flats and PGs available in your city.
-          </p>
+            <h1 className="display-title max-w-2xl text-5xl leading-[1.03] text-[#f8fbff] md:text-6xl lg:text-[4.3rem]">
+              Find a room that feels designed for your life.
+            </h1>
 
-          {/* SHOW BUTTONS ONLY IF USER IS NOT LOGGED IN */}
-          {!user && (
-            <div className="flex justify-center gap-6 mt-6">
+            <p className="text-theme-soft max-w-xl text-base leading-relaxed md:text-lg">
+              Apali Room helps you discover better living spaces with trusted
+              listings, transparent details, and smooth owner conversations.
+            </p>
+
+            <div className="flex flex-wrap gap-3">
               <Link
-                to="/login"
-                className="px-6 py-3 bg-white text-black font-semibold rounded-lg shadow hover:bg-gray-200 transition"
+                to="/rooms"
+                className="btn-primary"
               >
-                Login
+                Explore Rooms
               </Link>
-
-              <Link
-                to="/register"
-                className="px-6 py-3 bg-blue-500 text-white font-semibold rounded-lg shadow hover:bg-blue-600 transition"
-              >
-                Sign Up
-              </Link>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <section className="py-16 h-screen  dark:bg-gray-900">
-        <div className="max-w-6xl mx-auto px-6">
-          <h2 className="text-4xl font-bold text-center mt-12 mb-12 text-white">
-            Why Choose Apali Room?
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-linear-to-br from-blue-50 to-blue-100 p-8 rounded-lg shadow-md hover:shadow-xl transition">
-              <div className="text-4xl mb-4">✨</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Easy Search</h3>
-              <p className="text-gray-600">
-                Find your perfect room with advanced filters and recommendations.
-              </p>
+              {!user && (
+                <>
+                  <Link
+                    to="/login"
+                    className="btn-soft"
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="btn-secondary"
+                  >
+                    Create Account
+                  </Link>
+                </>
+              )}
             </div>
 
-            <div className="bg-linear-to-br from-green-50 to-green-100 p-8 rounded-lg shadow-md hover:shadow-xl transition">
-              <div className="text-4xl mb-4">🔒</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Safe & Secure</h3>
-              <p className="text-gray-600">
-                All listings are verified for a safe renting experience.
-              </p>
-            </div>
-
-            <div className="bg-linear-to-br from-purple-50 to-purple-100 p-8 rounded-lg shadow-md hover:shadow-xl transition">
-              <div className="text-4xl mb-4">⚡</div>
-              <h3 className="text-xl font-bold text-gray-800 mb-2">Quick Process</h3>
-              <p className="text-gray-600">
-                Smooth and fast rental process from search to move-in.
-              </p>
+            <div className="grid max-w-lg grid-cols-3 gap-3 pt-1">
+              <div className="premium-card p-3 text-center">
+                <p className="text-xl font-extrabold text-white">1k+</p>
+                <p className="text-theme-muted text-xs">Active prospects</p>
+              </div>
+              <div className="premium-card p-3 text-center">
+                <p className="text-xl font-extrabold text-white">24h</p>
+                <p className="text-theme-muted text-xs">Average response</p>
+              </div>
+              <div className="premium-card p-3 text-center">
+                <p className="text-xl font-extrabold text-white">95%</p>
+                <p className="text-theme-muted text-xs">Verified owners</p>
+              </div>
             </div>
           </div>
+
+          <div className="relative">
+            <img
+              src={heroImage}
+              alt="Elegant room interior"
+              className="h-[450px] w-full rounded-2xl object-cover shadow-2xl"
+            />
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-t from-[#0b1220]/34 via-transparent to-transparent" />
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-5">
+        <h2 className="section-heading">Why people choose Apali Room</h2>
+        <p className="section-subtitle">
+          Everything is tuned to reduce decision stress: cleaner room data,
+          faster communication, and a modern interface that works well on every
+          screen size.
+        </p>
+
+        <div className="grid gap-5 md:grid-cols-3">
+          {highlights.map((item, index) => (
+            <article
+              key={item.title}
+              className="premium-card p-5"
+              style={{animationDelay: `${index * 90}ms`}}
+            >
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#bfdbfe]">
+                Feature {index + 1}
+              </p>
+              <h3 className="mt-2 text-2xl font-bold text-white">{item.title}</h3>
+              <p className="text-theme-soft mt-3 leading-relaxed">{item.text}</p>
+            </article>
+          ))}
         </div>
       </section>
     </div>

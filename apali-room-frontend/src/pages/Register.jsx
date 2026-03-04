@@ -13,11 +13,8 @@ const Register = () => {
   const {
     register,
     handleSubmit,
-    watch,
     formState: {errors},
   } = useForm();
-
-  const password = watch("password");
 
   const onSubmit = (data) => {
     const finalData = {
@@ -34,139 +31,174 @@ const Register = () => {
 
   useEffect(() => {
     if (registerSuccess) {
-      alert("Registration Successful!");
       navigate("/login");
     }
-  }, [registerSuccess]);
+  }, [registerSuccess, navigate]);
 
   return (
-    <div className="bg-[#200052] min-h-screen flex justify-center items-center">
+    <div className="page-wrap flex min-h-[72vh] items-center justify-center">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="flex rounded-[35px] mx-auto p-5 flex-col items-center gap-4 bg-[#270082] w-[700px]"
+        className="glass-panel w-full max-w-3xl space-y-4 p-6 md:p-8"
       >
-        <h1 className="pt-2 py-2 text-white text-6xl font-bold tracking-widest">
-          Sign up
-        </h1>
+        <p className="eyebrow">
+          Create Account
+        </p>
+        <h1 className="text-4xl font-extrabold text-white">Sign Up</h1>
 
-        {error && <p className="text-red-400">{error}</p>}
+        {error && (
+          <p className="rounded-lg border border-rose-400/40 bg-rose-500/15 p-3 text-sm text-rose-200">
+            {error.message || error}
+          </p>
+        )}
 
-        {/* FULL NAME */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">
-            Full Name
-          </label>
-          <input
-            {...register("fullName", {required: "Full Name is required"})}
-            placeholder="Pankaj Salunke"
-            className="w-full text-white bg-[#270082] py-2 px-6 text-xl rounded-[30px] border-[3px] border-[#7A0BC0]"
-          />
-          {errors.fullName && (
-            <p className="text-red-400">{errors.fullName.message}</p>
-          )}
-        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Full Name
+            </label>
+            <input
+              {...register("fullName", {required: "Full Name is required"})}
+              placeholder="Your full name"
+              className="premium-input"
+            />
+            {errors.fullName && (
+              <p className="mt-1 text-sm text-rose-300">
+                {errors.fullName.message}
+              </p>
+            )}
+          </div>
 
-        {/* EMAIL */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">Email</label>
-          <input
-            {...register("email", {required: "Email is required"})}
-            placeholder="p@p.com"
-            type="email"
-            className="w-full text-white bg-[#270082] py-2 px-8 text-xl rounded-[50px] border-[3px] border-[#7A0BC0]"
-          />
-          {errors.email && (
-            <p className="text-red-400">{errors.email.message}</p>
-          )}
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Email
+            </label>
+            <input
+              {...register("email", {required: "Email is required"})}
+              type="email"
+              placeholder="you@example.com"
+              className="premium-input"
+            />
+            {errors.email && (
+              <p className="mt-1 text-sm text-rose-300">{errors.email.message}</p>
+            )}
+          </div>
 
-        {/* PHONE */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">Phone</label>
-          <input
-            {...register("phone", {
-              required: "Phone number is required",
-              pattern: {
-                value: /^[0-9]{10}$/,
-                message: "Enter valid 10-digit phone number",
-              },
-            })}
-            placeholder="9876543210"
-            className="w-full text-white bg-[#270082] py-2 px-8 text-xl rounded-[50px] border-[3px] border-[#7A0BC0]"
-          />
-          {errors.phone && (
-            <p className="text-red-400">{errors.phone.message}</p>
-          )}
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Phone
+            </label>
+            <input
+              {...register("phone", {
+                required: "Phone number is required",
+                pattern: {
+                  value: /^[0-9]{10}$/,
+                  message: "Enter valid 10-digit phone number",
+                },
+              })}
+              placeholder="9876543210"
+              className="premium-input"
+            />
+            {errors.phone && (
+              <p className="mt-1 text-sm text-rose-300">{errors.phone.message}</p>
+            )}
+          </div>
 
-        {/* GENDER */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">Gender</label>
-          <select
-            {...register("gender", {required: "Gender is required"})}
-            className="w-full text-white bg-[#270082] py-2 px-8 text-xl rounded-[50px] border-[3px] border-[#7A0BC0]"
-          >
-            <option value="">Select Gender</option>
-            <option value="MALE">Male</option>
-            <option value="FEMALE">Female</option>
-          </select>
-          {errors.gender && (
-            <p className="text-red-400">{errors.gender.message}</p>
-          )}
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Gender
+            </label>
+            <select
+              {...register("gender", {required: "Gender is required"})}
+              className="premium-select"
+            >
+              <option value="">Select Gender</option>
+              <option value="MALE">Male</option>
+              <option value="FEMALE">Female</option>
+            </select>
+            {errors.gender && (
+              <p className="mt-1 text-sm text-rose-300">{errors.gender.message}</p>
+            )}
+          </div>
 
-        {/* ROLE */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">
-            Select Role
-          </label>
-          <select
-            {...register("role", {required: "Role is required"})}
-            className="w-full text-white bg-[#270082] py-2 px-8 text-xl rounded-[50px] border-[3px] border-[#7A0BC0]"
-          >
-            <option value="">Select Role</option>
-            <option value="1">USER</option>
-            <option value="2">OWNER</option>
-          </select>
-          {errors.role && <p className="text-red-400">{errors.role.message}</p>}
-        </div>
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Role
+            </label>
+            <select
+              {...register("role", {required: "Role is required"})}
+              className="premium-select"
+            >
+              <option value="">Select Role</option>
+              <option value="1">User</option>
+              <option value="2">Owner</option>
+            </select>
+            {errors.role && (
+              <p className="mt-1 text-sm text-rose-300">{errors.role.message}</p>
+            )}
+          </div>
 
-        {/* PASSWORD */}
-        <div className="flex flex-col gap-2 w-full">
-          <label className="text-white text-[20px] font-medium">Password</label>
-          <input
-            {...register("password", {
-              required: "Password is required",
-              minLength: {
-                value: 6,
-                message: "Minimum 6 characters required",
-              },
-            })}
-            placeholder="********"
-            type="password"
-            className="w-full text-white bg-[#270082] py-2 px-8 text-xl rounded-[50px] border-[3px] border-[#7A0BC0]"
-          />
-          {errors.password && (
-            <p className="text-red-400">{errors.password.message}</p>
-          )}
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Password
+            </label>
+            <input
+              {...register("password", {
+                required: "Password is required",
+                minLength: {
+                  value: 6,
+                  message: "Minimum 6 characters required",
+                },
+              })}
+              type="password"
+              placeholder="At least 6 characters"
+              className="premium-input"
+            />
+            {errors.password && (
+              <p className="mt-1 text-sm text-rose-300">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-semibold text-slate-300">
+              Confirm Password
+            </label>
+            <input
+              {...register("confirmPassword", {
+                validate: (value, formValues) =>
+                  value === formValues.password || "Passwords do not match",
+              })}
+              type="password"
+              placeholder="Re-enter password"
+              className="premium-input"
+            />
+            {errors.confirmPassword && (
+              <p className="mt-1 text-sm text-rose-300">
+                {errors.confirmPassword.message}
+              </p>
+            )}
+          </div>
         </div>
 
         <button
           disabled={loading}
-          className="w-[300px] h-[62px] bg-linear-to-r from-[#7a0bc0] to-[#fa58b6] rounded-[10px] text-white text-[32px] font-bold shadow-lg"
+          className="btn-secondary mt-2 w-full py-3"
+          type="submit"
         >
-          {loading ? "Registering..." : "Sign up"}
+          {loading ? "Registering..." : "Sign Up"}
         </button>
 
-        <span className="text-white text-[15px] font-medium pb-3">
+        <p className="text-sm text-slate-300">
           Already have an account?{" "}
           <Link
             to="/login"
-            className="text-[#fa58b6] underline"
+            className="font-semibold text-[#bfdbfe] transition hover:text-[#eff6ff]"
           >
-            Login
+            Log In
           </Link>
-        </span>
+        </p>
       </form>
     </div>
   );

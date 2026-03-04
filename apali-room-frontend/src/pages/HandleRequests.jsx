@@ -1,14 +1,16 @@
-// ========================================================
-// HandleRequests.jsx (OWNER VIEW)
-// ========================================================
-
 import {useEffect} from "react";
 import {useDispatch, useSelector} from "react-redux";
 import {
   fetchOwnerRequests,
   updateRequestStatus,
 } from "../features/requests/requestsSlice";
-import {Link} from "react-router-dom";
+
+const statusClass = (status) => {
+  if (status === "PENDING") return "status-pill status-pending";
+  if (status === "APPROVED" || status === "ACCEPTED")
+    return "status-pill status-approved";
+  return "status-pill status-rejected";
+};
 
 function HandleRequests() {
   const dispatch = useDispatch();
@@ -21,59 +23,66 @@ function HandleRequests() {
     dispatch(fetchOwnerRequests());
   }, [dispatch]);
 
-  if (loading) return <p className="text-center mt-10">Loading...</p>;
-  if (error) return <p className="text-center text-red-600">{error}</p>;
+  if (loading) {
+    return (
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center text-slate-200">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="page-wrap">
+        <p className="glass-panel p-6 text-center text-rose-300">
+          {error.message || error}
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">Incoming Room Requests</h1>
+    <div className="page-wrap space-y-5">
+      <h1 className="section-heading">Incoming Room Requests</h1>
 
       {ownerRequests.length === 0 ? (
-        <p>No requests found.</p>
+        <p className="glass-panel p-6 text-slate-300">No requests found.</p>
       ) : (
         <div className="space-y-4">
           {ownerRequests.map((req) => (
-            <div
+            <article
               key={req.id}
-              className="p-5 bg-white border rounded-lg shadow-md"
+              className="premium-card p-5"
             >
-              <h2 className="text-xl font-semibold">{req.roomTitle}</h2>
+              <h2 className="text-2xl font-bold text-white">{req.roomTitle}</h2>
 
-              <p>
-                <strong>Seeker:</strong> {req.seekerName}
-              </p>
-              <p>
-                <strong>Email:</strong> {req.seekerEmail}
-              </p>
-              <p>
-                <strong>Phone:</strong> {req.seekerPhone}
-              </p>
+              <div className="mt-3 space-y-1 text-sm text-slate-200">
+                <p>
+                  <strong>Seeker:</strong> {req.seekerName}
+                </p>
+                <p>
+                  <strong>Email:</strong> {req.seekerEmail}
+                </p>
+                <p>
+                  <strong>Phone:</strong> {req.seekerPhone}
+                </p>
+              </div>
 
-              <p className="mt-2">
+              <p className="mt-3 text-slate-300">
                 <strong>Message:</strong> {req.message}
               </p>
 
-              <p className="mt-2">
+              <p className="mt-3 text-sm text-slate-300">
                 <strong>Status:</strong>{" "}
-                <span
-                  className={`px-2 py-1 rounded text-white ${
-                    req.status === "PENDING"
-                      ? "bg-yellow-500"
-                      : req.status === "APPROVED"
-                      ? "bg-green-600"
-                      : "bg-red-600"
-                  }`}
-                >
-                  {req.status}
-                </span>
+                <span className={statusClass(req.status)}>{req.status}</span>
               </p>
 
-              <p className="text-sm mt-2 text-gray-500">
+              <p className="mt-2 text-xs text-slate-400">
                 {new Date(req.createdAt).toLocaleString()}
               </p>
 
               {req.status === "PENDING" && (
-                <div className="mt-4 flex gap-3">
+                <div className="mt-4 flex gap-2">
                   <button
                     onClick={() =>
                       dispatch(
@@ -83,7 +92,7 @@ function HandleRequests() {
                         })
                       )
                     }
-                    className="px-4 py-2 bg-green-600 text-white rounded"
+                    className="btn-primary text-sm"
                   >
                     Approve
                   </button>
@@ -97,13 +106,13 @@ function HandleRequests() {
                         })
                       )
                     }
-                    className="px-4 py-2 bg-red-600 text-white rounded"
+                    className="btn-danger text-sm"
                   >
                     Reject
                   </button>
                 </div>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
